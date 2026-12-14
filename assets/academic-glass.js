@@ -13,16 +13,6 @@
       surface.style.setProperty('--shine-y', (event.clientY - rect.top) + 'px');
     });
   }
-  const key = document.querySelector('.paper-key');
-  if (key && !reduced.matches && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      if (!entries[0].isIntersecting) return;
-      observer.disconnect();
-      key.classList.add('show-symbols');
-      setTimeout(() => key.classList.remove('show-symbols'), 950);
-    }, { threshold: .75 });
-    observer.observe(key);
-  }
   function themeLabel() {
     const dark = root.dataset.theme === 'dark';
     toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
@@ -31,7 +21,7 @@
   themeLabel();
   toggle.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('wrs-theme',root.dataset.theme); } catch (_) {}
+    try { localStorage.setItem('zl-theme',root.dataset.theme); } catch (_) {}
     themeLabel();
   });
   function select(link) {
@@ -57,95 +47,31 @@
   links.forEach(link => link.addEventListener('click', () => select(link)));
   document.fonts.ready.then(update);
   update();
-  // Existing filters keep their logic; animate the resulting visible rows only.
-  document.getElementById('tagFilter')?.addEventListener('click', event => {
-    if (!event.target.closest('button') || reduced.matches) return;
-    requestAnimationFrame(() => {
-      document.querySelectorAll('.publications-table tr[data-tags]').forEach(row => {
-        if (getComputedStyle(row).display !== 'none') row.animate([
-          {opacity:.45,transform:'translateY(6px)'}, {opacity:1,transform:'translateY(0)'}
-        ], {duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
-      });
-    });
-  });
+  const language = document.getElementById('language');
+  function setLocale(lang) {
+    root.lang = lang === 'zh-CN' ? lang : 'en';
+    indicator.style.transition = 'none';
+    update();
+    requestAnimationFrame(() => indicator.style.removeProperty('transition'));
+  }
+  try { setLocale(localStorage.getItem('zl-locale')); } catch (_) {}
+  language.onclick = () => {
+    setLocale(root.lang === 'en' ? 'zh-CN' : 'en');
+    try { localStorage.setItem('zl-locale', root.lang); } catch (_) {}
+  };
 })();
 
 (() => {
-  const list = document.querySelector('#project-list');
-  const more = document.querySelector('#more-projects');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const reveal = node => {
     if (!motion.matches) node.animate([{opacity:.25, transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:230,easing:'ease-out'});
   };
-  function showProjects(all) {
-    const rows = [...list.children];
-    rows.forEach((row,i) => {
-      const wasHidden = row.hidden;
-      row.hidden = !all && i >= 5;
-      if (wasHidden && all) reveal(row);
-    });
-    more.hidden = rows.length <= 5;
-    more.textContent = all ? 'Show fewer projects' : 'Show all ' + rows.length + ' projects';
-    more.setAttribute('aria-expanded', String(all));
-  }
-  showProjects(false);
-  more.onclick = () => {
-    const all = more.getAttribute('aria-expanded') !== 'true';
-    showProjects(all);
-    if (!all) more.scrollIntoView({block:'nearest'});
-  };
-  // Keep a neutral placeholder until the repository is publicly accessible.
-  document.querySelectorAll('.pending-stars').forEach(async badge => {
-    const repo = badge.dataset.repo;
-    try {
-      const response = await fetch('https://api.github.com/repos/' + repo);
-      if (!response.ok) return;
-      const {stargazers_count: count} = await response.json();
-      if (!Number.isInteger(count)) return;
-      const link = document.createElement('a');
-      link.className = 'paper-stars';
-      link.href = 'https://github.com/' + repo;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      const img = new Image();
-      img.alt = repo + ' GitHub Stars: ' + count;
-      img.height = 20;
-      img.onload = () => badge.replaceWith(link);
-      link.append(img);
-      img.src = 'https://img.shields.io/badge/Stars-' + count + '-ffffff?style=flat&labelColor=f2f2f2&logo=github&logoColor=181717';
-    } catch { /* Leave the placeholder in place when offline. */ }
-  });
-
-  fetch('assets/project_stars.json',{cache:'no-store'}).then(r => r.json()).then(data => {
-    const counts = new Map(data.projects.map(p => [p.html_url, p.stargazers_count]));
-    const projects = Array.from(list.children, row => {
-      const stars = row.querySelector('.stars');
-      const count = counts.get(row.querySelector('a').href);
-      if (Number.isFinite(count)) stars.textContent = '☆ ' + count.toLocaleString('en-US');
-      return {
-        row,
-        pinned: Number(row.hasAttribute('data-pinned')),
-        count: Number.isFinite(count) ? count : Number(stars.textContent.replace(/[^0-9]/g, ''))
-      };
-    });
-    projects.sort((a, b) => b.pinned - a.pinned || b.count - a.count);
-    // Exchange these two projects after ranking, keeping all other ranks intact.
-    const mini = projects.findIndex(({row}) => row.querySelector('a').pathname === '/Vision-CAIR/MiniGPT-4');
-    const tiny = projects.findIndex(({row}) => row.querySelector('a').pathname === '/FreedomIntelligence/TinyDeepSeek');
-    if (mini >= 0 && tiny > mini) {
-      [projects[mini], projects[tiny]] = [projects[tiny], projects[mini]];
-    }
-    projects.forEach(({row}, i) => {
-      if (row !== list.children[i]) list.insertBefore(row, list.children[i]);
-    });
-    showProjects(more.getAttribute('aria-expanded') === 'true');
-  }).catch(() => {}); // Static counts remain available offline.
   const dialog = document.querySelector('#figure-view');
   const image = dialog.querySelector('img');
   document.querySelectorAll('.zoom-figure').forEach(button => {
     button.onclick = () => {
       image.src = button.querySelector('img').src;
-      image.alt = button.closest('tr').querySelector('papertitle').textContent;
+      image.alt = button.closest('tr').querySelector('papertitle').innerText;
       dialog.showModal();
       reveal(dialog);
     };
@@ -220,55 +146,6 @@
   new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   refresh();
 })();
-
-// Load third-party pages only while an Experience title is hovered.
-(() => {
-  let popup, timer;
-  function closePreview() {
-    clearTimeout(timer);
-    popup?.remove();
-    popup = null;
-  }
-  function preview(link) {
-    const rect = link.getBoundingClientRect();
-    const panel = document.createElement('aside');
-    panel.className = 'site-preview';
-    panel.setAttribute('aria-hidden', 'true');
-    const header = document.createElement('header');
-    header.textContent = link.hostname.replace(/^www[.]/, '');
-    const viewport = document.createElement('div');
-    panel.append(header, viewport);
-    document.body.append(panel);
-    popup = panel;
-    const scale = panel.clientWidth / 1280;
-    const below = innerHeight - rect.bottom;
-    const above = rect.top;
-    const up = below < 800 * scale + 60 && above > below;
-    viewport.style.height = Math.min(800 * scale, Math.max(0, (up ? above : below) - 60)) + 'px';
-    panel.style.left = Math.max(12, Math.min(rect.left, innerWidth - panel.offsetWidth - 12)) + 'px';
-    panel.style.top = (up ? rect.top - panel.offsetHeight - 10 : rect.bottom + 10) + 'px';
-    const frame = document.createElement('iframe');
-    frame.title = link.textContent.trim();
-    frame.tabIndex = -1;
-    frame.referrerPolicy = 'no-referrer';
-    frame.sandbox = 'allow-scripts allow-same-origin';
-    frame.style.transform = 'scale(' + scale + ')';
-    frame.onload = () => panel.classList.add('ready');
-    frame.src = link.href;
-    viewport.append(frame);
-  }
-  document.querySelectorAll('#experience [data-site-preview]').forEach(link => {
-    link.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'touch') return;
-      closePreview();
-      timer = setTimeout(() => preview(link), 160);
-    });
-    for (const name of ['pointerleave','pointercancel','click']) link.addEventListener(name, closePreview);
-  });
-  for (const name of ['blur','resize','scroll','pagehide']) window.addEventListener(name, closePreview);
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') closePreview(); });
-})();
-
 // Keep the native cursor hotspot accurate. Only the decorative ring trails it.
 (() => {
   const enabled = matchMedia('(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none)');
@@ -335,7 +212,7 @@
   function setLanguage(lang) {
     chinese = lang === 'zh-CN';
     story.lang = lang;
-    story.setAttribute('aria-label', chinese ? '认识王荣胜' : 'Meet Rongsheng Wang');
+    story.setAttribute('aria-label', chinese ? '认识刘梓昂' : 'Meet Ziang Liu');
     story.querySelector('[data-action=close] b').textContent = chinese ? '跳过' : 'Skip';
     for (const {node,zh} of copy) node.textContent = chinese ? zh : node.dataset.en;
     languageButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === lang)));
@@ -837,7 +714,7 @@
     if (!paused) tick = requestAnimationFrame(advance);
   }
   document.querySelector('#intro-play').onclick = () => {
-    setLanguage('zh-CN');
+    setLanguage(document.documentElement.lang);
     show(0);
     story.showModal();
     resizeSky();
