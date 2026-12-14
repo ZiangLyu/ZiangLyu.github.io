@@ -745,3 +745,34 @@
     if (document.hidden && story.open) setPaused(true);
   });
 })();
+
+// A plain PDF link remains usable in a new tab or without dialog support.
+(() => {
+  const modal = document.getElementById('cv-dialog');
+  const link = document.getElementById('cv-link');
+  const pages = document.getElementById('cv-pages');
+  const zoom = document.getElementById('cv-zoom');
+  if (!modal?.showModal) return;
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button) return;
+    event.preventDefault();
+    if (!pages.childElementCount) {
+      pages.append(document.getElementById('cv-sheets').content.cloneNode(true));
+    }
+    pages.classList.remove('zoomed');
+    zoom.setAttribute('aria-pressed', 'false');
+    modal.showModal();
+    pages.scrollTo(0, 0);
+  });
+  zoom.onclick = () => {
+    const offset = pages.scrollTop / pages.scrollHeight;
+    const enlarged = pages.classList.toggle('zoomed');
+    zoom.setAttribute('aria-pressed', String(enlarged));
+    pages.scrollTop = offset * pages.scrollHeight;
+    pages.scrollLeft = 0;
+  };
+  document.getElementById('cv-close').onclick = () => modal.close();
+  modal.addEventListener('click', event => {
+    if (event.target === modal) modal.close();
+  });
+})();

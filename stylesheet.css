@@ -12,8 +12,8 @@ html[lang=zh-CN] .profile-names h1 {font-size:32px}
 #language {margin-left:auto;color:var(--link);background:var(--glass);border:1px solid var(--line);padding:5px 12px;border-radius:24px;font:500 13px/1.5 var(--site-font);align-self:center}
 #language:hover {background:var(--highlight)}
 body .portrait-frame>img,#intro-story .work-scene:first-child img {object-fit:cover;object-position:50% 22%}
-body .profile .portrait-dock {width:144px;margin-inline:auto;--frost-tint:#12203578}
-body .profile .portrait-dock a {flex:none;width:38px;height:38px}
+body .profile .portrait-dock {width:min(184px,90%);margin-inline:auto;--frost-tint:#12203578}
+body .profile .portrait-dock a {flex:0 1 40px;width:40px;height:40px}
 .intro-launch {display:flex;max-width:195px;margin:4px auto 0}
 #academic-content .reading-section>h2 {padding-bottom:8px}
 #academic-content .news-entry a {font:inherit}
@@ -218,4 +218,47 @@ body .mountain-footnote a {color:#fff;font:inherit;text-decoration:underline}
   .mountain-actions {
     max-width: 360px;
   }
+}
+
+/* Public CV */
+body .portrait-dock #cv-link {font-size:15px;font-weight:650;letter-spacing:-.03em;text-decoration:none}
+html:has(#cv-dialog[open]) {overflow:hidden}
+#cv-dialog {
+  width:min(920px,94vw);height:92vh;height:92dvh;max-height:none;max-width:none;
+  padding:0;border:1px solid var(--line);border-radius:18px;
+  color:var(--ink);background:var(--surface);box-shadow:0 24px 96px #08182745;
+}
+#cv-dialog[open] {display:flex;flex-direction:column;overflow:hidden}
+#cv-dialog::backdrop {background:#08152299;backdrop-filter:blur(7px)}
+.cv-toolbar {display:flex;align-items:center;gap:8px;padding:10px 14px 10px 22px;border-bottom:1px solid var(--line)}
+#cv-title {flex:1;margin:0;font:550 18px/1.3 var(--site-font)}
+#cv-title small {font-size:13px;font-weight:400;color:var(--secondary)}
+.cv-toolbar :is(a,button) {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  color:var(--ink);border:none;border-radius:10px;min-width:40px;height:40px;
+  padding:0 10px;font:500 14px/1 var(--site-font);white-space:nowrap;background:transparent;
+}
+.cv-toolbar svg {width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cv-toolbar :is(button:hover,button[aria-pressed=true]) {background:var(--highlight)}
+#cv-download {color:var(--page);background:var(--ink);padding:0 14px;text-decoration:none}
+#cv-download:hover {opacity:.86}
+#cv-close svg {width:21px;height:21px}
+#cv-zoom[aria-pressed=true] .plus {display:none}
+#cv-pages {flex:1;overflow:auto;overscroll-behavior:contain;padding:14px;background:var(--highlight)}
+#cv-pages img {display:block;width:100%;height:auto;margin:auto;box-shadow:0 1px 8px #08152222}
+#cv-pages img+img {margin-top:14px}
+#cv-pages.zoomed img {width:clamp(860px,180%,1601px)}
+@media(max-width:600px){
+  #cv-dialog {width:100vw;height:100vh;height:100dvh;border:none;border-radius:0}
+  .cv-toolbar {gap:2px;padding:calc(8px + env(safe-area-inset-top)) 6px 8px 12px}
+  #cv-title {font-size:15px}
+  #cv-title small {display:none}
+  #cv-download {font-size:13px;padding:0 9px}
+  #cv-zoom span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #cv-pages {padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  #cv-pages img+img {margin-top:6px}
+}
+@media(max-width:350px){
+  #cv-title {font-size:13px}
+  #cv-download {padding-inline:6px}
 }
