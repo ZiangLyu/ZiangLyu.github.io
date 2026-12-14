@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="88" height="88" fill="none">
+  <title>Federated learning</title>
+  <rect x="2" y="2" width="84" height="84" rx="24" fill="#123552" stroke="#50849A" stroke-width="1.5"/>
+  <g stroke="#92DCD6" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M44 32 21 19M44 32l23-13M44 32V16"/>
+    <g fill="#123552">
+      <circle cx="21" cy="19" r="3.5"/>
+      <circle cx="67" cy="19" r="3.5"/>
+      <circle cx="44" cy="15" r="3.5"/>
+    </g>
+  </g>
+  <path d="M44 31 13 44l31 13 31-13Z" fill="#F1FAFF"/>
+  <path d="M25 53v11q19 13 38 0V53l-19 8Z" fill="#92DCD6"/>
+  <path d="M71 47v14" stroke="#F4C677" stroke-width="2.4"/>
+  <circle cx="71" cy="62" r="3.1" fill="#F4C677"/>
+  <circle cx="44" cy="32" r="4.5" fill="#F4C677" stroke="#123552" stroke-width="1.6"/>
+</svg>
