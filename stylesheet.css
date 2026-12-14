@@ -61,18 +61,19 @@ body .mountain-footnote a {color:#fff;font:inherit;text-decoration:underline}
 
 .mountain-stage {
   position: relative;
-  width: 100%;
-  min-height: 520px;
   overflow: hidden;
+  background: linear-gradient(#e9b993, #385778 42%, #071f36 85%);
 }
 
+/* Keep the sunrise above the text, with a soft transition out of the page. */
 .mountain-stage::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgba(255,255,255,1) 0%, rgba(255,255,255,0.92) 8%, rgba(255,255,255,0.72) 22%, rgba(255,255,255,0.42) 42%, rgba(255,255,255,0.18) 65%, rgba(255,255,255,0.05) 82%, rgba(255,255,255,0) 100%);
+  background: linear-gradient(var(--page), transparent 23%),
+              linear-gradient(transparent 31%, rgba(5, 21, 40, .36) 49%, rgba(3, 19, 36, .6) 100%);
 }
 
 .mountain-stage .mountain-img {
@@ -82,40 +83,18 @@ body .mountain-footnote a {color:#fff;font:inherit;text-decoration:underline}
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
-}
-
-.mountain-stage picture {
-  display: block;
-}
-
-.mountain-fallback {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg,#cfe1f5 0%,#aecbe9 18%,#8aa9cf 38%,#5f7da3 60%,#3d5577 78%,#243349 100%);
-}
-
-.mountain-fallback::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 65%;
-  background: radial-gradient(ellipse 60% 50% at 30% 100%, rgba(255,255,255,0.55), transparent 70%), radial-gradient(ellipse 70% 60% at 75% 100%, rgba(255,255,255,0.65), transparent 70%), linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.25) 60%, rgba(255,255,255,0.55) 100%);
-  clip-path: polygon(0% 100%,0% 55%,12% 38%,22% 50%,33% 22%,45% 45%,55% 30%,68% 10%,78% 38%,88% 25%,100% 50%,100% 100%);
+  object-position: 39% 46%;
 }
 
 .mountain-content {
   position: relative;
   z-index: 3;
-  min-height: 520px;
+  min-height: clamp(540px, 36vw, 720px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding: 70px 24px 82px;
+  padding: 235px 24px 54px;
   text-align: center;
 }
 
@@ -132,6 +111,7 @@ body .mountain-footnote a {color:#fff;font:inherit;text-decoration:underline}
 
 .mountain-content .mountain-sub {
   max-width: 680px;
+  text-wrap: balance;
   margin: 0 auto 26px;
   color: rgba(255,255,255,0.96);
   font-size: clamp(16px, 1.8vw, 20px);
@@ -180,7 +160,7 @@ body .mountain-footnote a {color:#fff;font:inherit;text-decoration:underline}
 
 .mountain-footnote {
   max-width: 620px;
-  margin: 38px auto 0;
+  margin: 30px auto 0;
   color: rgba(255,255,255,0.86);
   font-size: 13px;
   line-height: 1.5;
@@ -226,13 +206,9 @@ body .mountain-footnote a {color:#fff;font:inherit;text-decoration:underline}
 }
 
 @media (max-width: 680px) {
-  .mountain-stage,
   .mountain-content {
-    min-height: 440px;
-  }
-
-  .mountain-content {
-    padding: 58px 18px 66px;
+    min-height: 520px;
+    padding: 220px 18px 42px;
   }
 
   .mountain-content h2 {

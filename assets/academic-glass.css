@@ -259,11 +259,6 @@ body .mountain-actions .mountain-cta:active {transform:scale(.98)}
 .glass-nav-indicator {height:36px;top:4px}
 body .glass-nav a {min-height:36px}
 body .mountain-footer {width:calc(100% + 2 * var(--edge));margin-inline:calc(-1 * var(--edge))}
-/* Keep the upper fade, then shade the snow behind the white copy. */
-.mountain-stage::before {
-  background:linear-gradient(var(--page),transparent 42%),
-    linear-gradient(transparent 8%,rgba(5,15,30,.42) 40%,rgba(5,15,30,.59) 58%,rgba(5,15,30,.62) 100%);
-}
 .mountain-content :is(.mountain-sub,.mountain-footnote,.mountain-updated,.mountain-template a:is(:hover,:focus)) {color:white}
 .mountain-content a:focus-visible {outline:2px solid white;outline-offset:4px;box-shadow:0 0 0 5px #102237}
 .mountain-template a:hover {text-decoration-color:white}
